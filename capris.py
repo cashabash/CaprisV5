@@ -1,6 +1,46 @@
 import os
 import random
 import time
+import os
+import ssl
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+REPO_ZIP_URL = "https://github.com/cashabash/Capris-lib-text-engine-/archive/refs/heads/main.zip"
+
+
+def get_ssl_context():
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl._create_unverified_context()
+
+
+try:
+    import rapris
+except ImportError:
+    ctx = get_ssl_context()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        zip_path = os.path.join(tmpdir, "repo.zip")
+        try:
+            with urllib.request.urlopen(REPO_ZIP_URL, context=ctx) as resp, open(zip_path, "wb") as f:
+                f.write(resp.read())
+        except ssl.SSLCertVerificationError:
+            unverified_ctx = ssl._create_unverified_context()
+            with urllib.request.urlopen(REPO_ZIP_URL, context=unverified_ctx) as resp, open(zip_path, "wb") as f:
+                f.write(resp.read())
+
+        subprocess.check_call([
+            sys.executable, "-m", "pip", "install",
+            "--no-cache-dir", "--force-reinstall", zip_path
+        ])
+
+    import rapris
+
+print("rapris успішно завантажено:", rapris)
 
 # Налаштування поля за замовчуванням (можна змінювати ззовні: engine.border = 15)
 border = 10
