@@ -198,7 +198,9 @@ class Entity:
 # Збережемо аліаси у нижньому регістрі, щоб старі виклики теж працювали
 block = Block
 entity = Entity
-
+print("PLS USE RAPRIS")
+wait(3)
+clear()
 
 if __name__ == "__main__":
     player = Entity(1, 1, "Hero", "P")
